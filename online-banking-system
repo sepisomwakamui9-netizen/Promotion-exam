@@ -1,0 +1,190 @@
+#include <stdio.h>
+#include <string.h>
+
+struct Bank {
+    char username[20];
+    char password[20];
+    float balance;
+};
+
+struct Bank users[10];
+int userCount = 0;
+
+/* Function Declarations */
+void registerUser();
+int loginUser();
+void deposit(int index);
+void withdraw(int index);
+void transfer(int index);
+void changePassword(int index);
+
+int main() {
+    int choice, userIndex;
+
+    while (1) {
+        printf("\n--- ONLINE BANKING SYSTEM ---\n");
+        printf("1. User Registration\n");
+        printf("2. Login\n");
+        printf("3. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1:
+                registerUser();
+                break;
+
+            case 2:
+                userIndex = loginUser();
+                if (userIndex != -1) {
+                    int option;
+                    while (1) {
+                        printf("\n--- BANKING MENU ---\n");
+                        printf("1. Deposit\n");
+                        printf("2. Withdraw\n");
+                        printf("3. Fund Transfer\n");
+                        printf("4. Change Password\n");
+                        printf("5. Logout\n");
+                        printf("Enter option: ");
+                        scanf("%d", &option);
+
+                        switch (option) {
+                            case 1:
+                                deposit(userIndex);
+                                break;
+                            case 2:
+                                withdraw(userIndex);
+                                break;
+                            case 3:
+                                transfer(userIndex);
+                                break;
+                            case 4:
+                                changePassword(userIndex);
+                                break;
+                            case 5:
+                                printf("Logged out successfully.\n");
+                                break;
+                            default:
+                                printf("Invalid option!\n");
+                        }
+                        if (option == 5)
+                            break;
+                    }
+                }
+                break;
+
+            case 3:
+                printf("Thank you for using Online Banking System.\n");
+                return 0;
+
+            default:
+                printf("Invalid choice!\n");
+        }
+    }
+}
+
+/* User Registration */
+void registerUser() {
+    printf("\n--- User Registration ---\n");
+    printf("Enter username: ");
+    scanf("%s", users[userCount].username);
+    printf("Enter password: ");
+    scanf("%s", users[userCount].password);
+    users[userCount].balance = 0.0;
+    userCount++;
+    printf("Registration successful!\n");
+}
+
+/* Login */
+int loginUser() {
+    char uname[20], pwd[20];
+    printf("\n--- Login ---\n");
+    printf("Enter username: ");
+    scanf("%s", uname);
+    printf("Enter password: ");
+    scanf("%s", pwd);
+
+    for (int i = 0; i < userCount; i++) {
+        if (strcmp(users[i].username, uname) == 0 &&
+            strcmp(users[i].password, pwd) == 0) {
+            printf("Login successful!\n");
+            return i;
+        }
+    }
+    printf("Invalid username or password!\n");
+    return -1;
+}
+
+/* Deposit */
+void deposit(int index) {
+    float amount;
+    printf("Enter amount to deposit: ");
+    scanf("%f", &amount);
+
+    if (amount > 0) {
+        users[index].balance += amount;
+        printf("Deposit successful.\n");
+        printf("Current Balance: %.2f\n", users[index].balance);
+    } else {
+        printf("Invalid amount!\n");
+    }
+}
+
+/* Withdraw */
+void withdraw(int index) {
+    float amount;
+    printf("Enter amount to withdraw: ");
+    scanf("%f", &amount);
+
+    if (amount > users[index].balance) {
+        printf("Insufficient balance!\n");
+    } else if (amount <= 0) {
+        printf("Invalid amount!\n");
+    } else {
+        users[index].balance -= amount;
+        printf("Withdrawal successful.\n");
+        printf("Current Balance: %.2f\n", users[index].balance);
+    }
+}
+
+/* Fund Transfer */
+void transfer(int index) {
+    char receiver[20];
+    float amount;
+    printf("Enter receiver username: ");
+    scanf("%s", receiver);
+
+    for (int i = 0; i < userCount; i++) {
+        if (strcmp(users[i].username, receiver) == 0) {
+            printf("Enter amount to transfer: ");
+            scanf("%f", &amount);
+
+            if (amount > 0 && amount <= users[index].balance) {
+                users[index].balance -= amount;
+                users[i].balance += amount;
+                printf("Transfer successful!\n");
+                return;
+            } else {
+                printf("Insufficient balance or invalid amount!\n");
+                return;
+            }
+        }
+    }
+    printf("Receiver not found!\n");
+}
+
+/* Change Password */
+void changePassword(int index) {
+    char oldPwd[20], newPwd[20];
+    printf("Enter old password: ");
+    scanf("%s", oldPwd);
+
+    if (strcmp(users[index].password, oldPwd) == 0) {
+        printf("Enter new password: ");
+        scanf("%s", newPwd);
+        strcpy(users[index].password, newPwd);
+        printf("Password changed successfully!\n");
+    } else {
+        printf("Incorrect old password!\n");
+    }
+}
